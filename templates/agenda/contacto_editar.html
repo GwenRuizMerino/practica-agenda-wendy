@@ -1,0 +1,239 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card-panel">
+            <ul class="nav nav-tabs px-3 pt-3" id="contactoTabs">
+                <li class="nav-item">
+                    <button type="button" class="nav-link {% if tab == 'contacto' %}active{% endif %}" data-tab-target="contacto">Contacto</button>
+                </li>
+                <li class="nav-item">
+                    <button type="button" class="nav-link {% if tab == 'direccion' %}active{% endif %}" data-tab-target="direccion">Dirección</button>
+                </li>
+                <li class="nav-item">
+                    <button type="button" class="nav-link {% if tab == 'telefonos' %}active{% endif %}" data-tab-target="telefonos">Teléfonos</button>
+                </li>
+            </ul>
+
+            <!-- TAB: Contacto -->
+            <div class="tab-pane-custom {% if tab != 'contacto' %}d-none{% endif %}" id="pane-contacto">
+                <form method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    <input type="hidden" name="accion" value="contacto">
+                    <div class="p-4">
+                        <div class="mb-3">
+                            <label class="form-label">Nombre*</label>
+                            {{ contacto_form.nombre }}
+                            {% for error in contacto_form.nombre.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Apellidos*</label>
+                            {{ contacto_form.apellidos }}
+                            {% for error in contacto_form.apellidos.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Fotografia*</label>
+                            {{ contacto_form.fotografia }}
+                            {% for error in contacto_form.fotografia.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Fecha nacio</label>
+                            {{ contacto_form.fecha_nacio }}
+                            {% for error in contacto_form.fecha_nacio.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+                        </div>
+                    </div>
+                    <div class="card-footer d-flex justify-content-end gap-2 p-3">
+                        <a href="{% url 'agenda:inicio' %}" class="btn btn-secondary">Regresar</a>
+                        <button type="submit" class="btn btn-primary">Actualizar contacto</button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- TAB: Dirección -->
+            <div class="tab-pane-custom {% if tab != 'direccion' %}d-none{% endif %}" id="pane-direccion">
+                <form method="post">
+                    {% csrf_token %}
+                    <input type="hidden" name="accion" value="direccion">
+                    <div class="p-4">
+                        <div class="mb-3">
+                            <label class="form-label">Calle*</label>
+                            {{ direccion_form.calle }}
+                            {% for error in direccion_form.calle.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Numero exterior*</label>
+                            {{ direccion_form.numero_exterior }}
+                            {% for error in direccion_form.numero_exterior.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Numero interior*</label>
+                            {{ direccion_form.numero_interior }}
+                            {% for error in direccion_form.numero_interior.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Colonia*</label>
+                            {{ direccion_form.colonia }}
+                            {% for error in direccion_form.colonia.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Municipio*</label>
+                            {{ direccion_form.municipio }}
+                            {% for error in direccion_form.municipio.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Estado*</label>
+                            {{ direccion_form.estado }}
+                            {% for error in direccion_form.estado.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Referencias*</label>
+                            {{ direccion_form.referencias }}
+                            {% for error in direccion_form.referencias.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+                        </div>
+                    </div>
+                    <div class="card-footer d-flex justify-content-end gap-2 p-3">
+                        <a href="{% url 'agenda:inicio' %}" class="btn btn-secondary">Regresar</a>
+                        <button type="submit" class="btn btn-primary">Actualizar contacto</button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- TAB: Teléfonos -->
+            <div class="tab-pane-custom {% if tab != 'telefonos' %}d-none{% endif %}" id="pane-telefonos">
+                <form method="post">
+                    {% csrf_token %}
+                    <input type="hidden" name="accion" value="telefonos">
+                    {{ telefono_formset.management_form }}
+                    <div class="p-4">
+                        <div class="d-flex justify-content-end mb-3">
+                            <button type="button" id="btnAgregarTelefono" class="btn btn-primary">Agregar teléfono</button>
+                        </div>
+
+                        <div id="telefonos-container">
+                            {% for tel_form in telefono_formset %}
+                            <div class="row g-2 align-items-end mb-3 telefono-row">
+                                {% for hidden in tel_form.hidden_fields %}{{ hidden }}{% endfor %}
+                                <div class="col-md-3">
+                                    <label class="form-label">Tipo*</label>
+                                    {{ tel_form.tipo }}
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label">Alias*</label>
+                                    {{ tel_form.alias }}
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label">Numero*</label>
+                                    {{ tel_form.numero }}
+                                </div>
+                                <div class="col-md-3">
+                                    {% if tel_form.instance.pk %}
+                                    <div class="form-check d-none">{{ tel_form.DELETE }}</div>
+                                    <button type="button" class="btn btn-cancelar-tel w-100 btn-eliminar-existente">Eliminar</button>
+                                    {% else %}
+                                    <div class="form-check d-none">{{ tel_form.DELETE }}</div>
+                                    <button type="button" class="btn btn-cancelar-tel w-100 btn-cancelar-nuevo">Cancelar</button>
+                                    {% endif %}
+                                </div>
+                                {% for error in tel_form.tipo.errors %}<div class="text-danger small col-12">{{ error }}</div>{% endfor %}
+                                {% for error in tel_form.alias.errors %}<div class="text-danger small col-12">{{ error }}</div>{% endfor %}
+                                {% for error in tel_form.numero.errors %}<div class="text-danger small col-12">{{ error }}</div>{% endfor %}
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    <div class="card-footer d-flex justify-content-end gap-2 p-3">
+                        <a href="{% url 'agenda:inicio' %}" class="btn btn-secondary">Regresar</a>
+                        <button type="submit" class="btn btn-primary">Actualizar contacto</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    // --- Tabs ---
+    var tabs = document.querySelectorAll("[data-tab-target]");
+    tabs.forEach(function (tab) {
+        tab.addEventListener("click", function () {
+            var target = tab.getAttribute("data-tab-target");
+            tabs.forEach(function (t) { t.classList.remove("active"); });
+            tab.classList.add("active");
+            document.querySelectorAll(".tab-pane-custom").forEach(function (pane) {
+                pane.classList.add("d-none");
+            });
+            document.getElementById("pane-" + target).classList.remove("d-none");
+        });
+    });
+
+    // --- Formset de teléfonos ---
+    var container = document.getElementById("telefonos-container");
+    var totalForms = document.getElementById("id_telefonos-TOTAL_FORMS");
+    var btnAgregar = document.getElementById("btnAgregarTelefono");
+
+    function bindRowButtons(row) {
+        var btnCancelarNuevo = row.querySelector(".btn-cancelar-nuevo");
+        if (btnCancelarNuevo) {
+            btnCancelarNuevo.addEventListener("click", function () {
+                row.remove();
+                renumerarFormset();
+            });
+        }
+        var btnEliminarExistente = row.querySelector(".btn-eliminar-existente");
+        if (btnEliminarExistente) {
+            btnEliminarExistente.addEventListener("click", function () {
+                var deleteCheckbox = row.querySelector("input[type=checkbox][name$='-DELETE']");
+                if (deleteCheckbox) {
+                    deleteCheckbox.checked = true;
+                }
+                row.classList.add("d-none");
+            });
+        }
+    }
+
+    function renumerarFormset() {
+        var rows = container.querySelectorAll(".telefono-row:not(.d-none)");
+        // TOTAL_FORMS se mantiene en el número real de filas presentes en el DOM
+        var allRows = container.querySelectorAll(".telefono-row");
+        totalForms.value = allRows.length;
+    }
+
+    container.querySelectorAll(".telefono-row").forEach(bindRowButtons);
+
+    if (btnAgregar) {
+        btnAgregar.addEventListener("click", function () {
+            var formIndex = parseInt(totalForms.value, 10);
+            var row = document.createElement("div");
+            row.className = "row g-2 align-items-end mb-3 telefono-row";
+            row.innerHTML =
+                '<div class="col-md-3">' +
+                '<label class="form-label">Tipo*</label>' +
+                '<select name="telefonos-' + formIndex + '-tipo" class="form-select" required>' +
+                '<option value="">---------</option>' +
+                '<option value="1">Casa</option>' +
+                '<option value="2">Teléfono móvil</option>' +
+                '</select>' +
+                '</div>' +
+                '<div class="col-md-3">' +
+                '<label class="form-label">Alias*</label>' +
+                '<input type="text" name="telefonos-' + formIndex + '-alias" class="form-control" required>' +
+                '</div>' +
+                '<div class="col-md-3">' +
+                '<label class="form-label">Numero*</label>' +
+                '<input type="text" name="telefonos-' + formIndex + '-numero" class="form-control" required>' +
+                '</div>' +
+                '<div class="col-md-3">' +
+                '<button type="button" class="btn btn-cancelar-tel w-100 btn-cancelar-nuevo">Cancelar</button>' +
+                '</div>';
+            container.appendChild(row);
+            totalForms.value = formIndex + 1;
+            bindRowButtons(row);
+        });
+    }
+});
+</script>
+{% endblock %}

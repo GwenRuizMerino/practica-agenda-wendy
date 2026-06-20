@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+<div class="d-flex justify-content-end mb-3">
+    <a href="{% url 'agenda:contacto_nuevo' %}" class="btn btn-primary">Agregar contacto</a>
+</div>
+
+<div class="card-panel">
+    {% for contacto in contactos %}
+    <div class="contacto-item d-flex justify-content-between align-items-center">
+        <div>
+            <div class="d-flex align-items-center gap-2">
+                {% if contacto.fotografia %}
+                <img src="{{ contacto.fotografia.url }}" alt="{{ contacto.nombre }}"
+                     style="width:40px;height:40px;object-fit:cover;border-radius:50%;margin-right:.5rem;">
+                {% endif %}
+                <div>
+                    <div class="fs-5">{{ contacto.nombre }} {{ contacto.apellidos }}</div>
+                    <div class="mt-1">
+                        <a href="{% url 'agenda:contacto_editar' contacto.pk %}" class="btn btn-secondary btn-sm">Editar</a>
+                        <button type="button" class="btn btn-danger btn-sm"
+                                data-bs-toggle="modal" data-bs-target="#eliminarModal{{ contacto.pk }}">Eliminar</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="text-muted small">
+            {% if contacto.fecha_nacio %}{{ contacto.fecha_nacio|date:"d \d\e F" }}{% endif %}
+        </div>
+    </div>
+
+    <div class="modal fade" id="eliminarModal{{ contacto.pk }}" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <form method="post" action="{% url 'agenda:contacto_eliminar' contacto.pk %}">
+                    {% csrf_token %}
+                    <div class="modal-header">
+                        <h5 class="modal-title">Eliminar contacto</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        ¿Está seguro que desea eliminar a <strong>{{ contacto.nombre }} {{ contacto.apellidos }}</strong> de la agenda?
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                        <button type="submit" class="btn btn-danger">Eliminar</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="contacto-item text-muted">
+        Aún no hay contactos registrados.
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

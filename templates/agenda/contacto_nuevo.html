@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card-panel">
+            <form method="post" enctype="multipart/form-data">
+                {% csrf_token %}
+                <div class="p-4">
+                    <div class="mb-3">
+                        <label class="form-label" for="{{ form.nombre.id_for_label }}">Nombre*</label>
+                        {{ form.nombre }}
+                        {% for error in form.nombre.errors %}
+                        <div class="text-danger small">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="{{ form.apellidos.id_for_label }}">Apellidos*</label>
+                        {{ form.apellidos }}
+                        {% for error in form.apellidos.errors %}
+                        <div class="text-danger small">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="{{ form.fotografia.id_for_label }}">Fotografia*</label>
+                        {{ form.fotografia }}
+                        {% for error in form.fotografia.errors %}
+                        <div class="text-danger small">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="{{ form.fecha_nacio.id_for_label }}">Fecha nacio</label>
+                        {{ form.fecha_nacio }}
+                        {% for error in form.fecha_nacio.errors %}
+                        <div class="text-danger small">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                </div>
+                <div class="card-footer d-flex justify-content-end gap-2 p-3">
+                    <a href="{% url 'agenda:inicio' %}" class="btn btn-secondary">Cancelar</a>
+                    <button type="submit" class="btn btn-primary">Crear contacto</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
